@@ -1,22 +1,27 @@
 # Browser tests. Run from the project root after "npm run build": npm run test:e2e
 import subprocess,time,os
 from playwright.sync_api import sync_playwright
-srv=subprocess.Popen(['node','node_modules/next/dist/bin/next','start','-p','3100'],stdout=subprocess.DEVNULL);time.sleep(5)
-B='http://localhost:3100';out='test-artifacts/screenshots';os.makedirs(out,exist_ok=True);errs=[]
+srv=subprocess.Popen(['node','node_modules/next/dist/bin/next','start','-H','127.0.0.1','-p','3100'],stdout=subprocess.DEVNULL);time.sleep(5)
+B='http://127.0.0.1:3100';out='test-artifacts/screenshots';os.makedirs(out,exist_ok=True);errs=[]
 def ok(n,c):print('PASS' if c else 'FAIL',n)
+def enter_demo(p):
+ if p.get_by_role('button',name='تسجيل الدخول',exact=True).is_visible():
+  p.get_by_role('button',name='تسجيل الدخول',exact=True).click()
+  p.get_by_role('button',name='خصوصية الأرصدة').wait_for()
 def nav(p,t):p.locator('nav button',has_text=t).click();p.wait_for_timeout(400)
 try:
  with sync_playwright() as s:
-  br=s.chromium.launch()
+  br=s.chromium.launch(**({"executable_path":os.environ["PLAYWRIGHT_CHROMIUM_EXECUTABLE"]} if os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE") else {}))
   for w,h in [(390,844),(430,932),(768,1024),(1440,900),(1920,1080)]:
    p=br.new_page(viewport={'width':w,'height':h});p.on('console',lambda m:errs.append(m.text) if m.type=='error' else None);p.on('pageerror',lambda e:errs.append(str(e)))
    for n,u in [('home','/'),('company','/company/1'),('report',None),('history',None),('settings',None)]:
-    if u:p.goto(B+u,wait_until='networkidle')
+    if u:
+     p.goto(B+u,wait_until='networkidle');enter_demo(p)
     else:nav(p,{'report':'التقارير','history':'التحديثات','settings':'الإعدادات'}[n])
     ok(f'no-overflow {w} {n}',p.evaluate('document.documentElement.scrollWidth<=innerWidth'))
     if w in(390,1440):p.screenshot(path=f'{out}/{n}-{w}.png')
    p.close()
-  p=br.new_page(accept_downloads=True);p.on('pageerror',lambda e:errs.append(str(e)));p.goto(B+'/company/1',wait_until='networkidle')
+  p=br.new_page(accept_downloads=True);p.on('pageerror',lambda e:errs.append(str(e)));p.goto(B+'/company/1',wait_until='networkidle');enter_demo(p)
   p.get_by_role('button',name='إضافة').click();d=p.get_by_role('dialog')
   d.locator('[name=name]').fill('بنك الاختبار');d.locator('[name=num]').fill('9999');d.locator('[name=value]').fill('1000');d.locator('.primary').click();d.locator('.primary').click()
   row=lambda t:p.locator('.bank',has_text=t)
@@ -47,7 +52,7 @@ try:
   p.get_by_label('عملة التقرير').select_option('ALL');p.pdf(path='test-artifacts/mizan-report.pdf',format='A4',print_background=True,margin={'top':'12mm','bottom':'12mm','left':'10mm','right':'10mm'})
   p.screenshot(path=out+'/report-filtered.png');p.goto(B+'/company/1/treasury',wait_until='networkidle');p.set_viewport_size({'width':390,'height':844});p.get_by_label('تغيير المظهر').click();ok('dark',p.evaluate("document.body.classList.contains('dark')") and p.evaluate('document.documentElement.scrollWidth<=innerWidth'));p.screenshot(path=out+'/treasury-390-dark.png')
   p.get_by_label('خصوصية الأرصدة').click();ok('privacy','••••••' in p.locator('[data-cur=USD] .num').inner_text())
-  m=br.new_page(viewport={'width':390,'height':844});m.on('pageerror',lambda e:errs.append(str(e)));m.goto(B,wait_until='networkidle')
+  m=br.new_page(viewport={'width':390,'height':844});m.on('pageerror',lambda e:errs.append(str(e)));m.goto(B,wait_until='networkidle');enter_demo(m)
   import json
   seed=m.evaluate("JSON.parse(localStorage.getItem('mizan-next-v6'))")
   old=lambda name,cur,nx:{'company':0,'name':name,'cur':cur,'old':1,'next':nx,'time':'x'}
@@ -82,7 +87,7 @@ try:
   q=br.new_page(viewport={'width':390,'height':844});q.on('pageerror',lambda e:errs.append(str(e)));q.on('console',lambda x:errs.append(x.text) if x.type=='error' else None)
   away="document.querySelector('nav').getBoundingClientRect().top>=innerHeight"
   clear="document.querySelector('footer').getBoundingClientRect().bottom<=document.querySelector('nav').getBoundingClientRect().top"
-  q.goto(B,wait_until='networkidle');q.locator('.corp0').click();q.wait_for_url('**/company/1');q.locator('.bank').first.wait_for();ok('journey company',True)
+  q.goto(B,wait_until='networkidle');enter_demo(q);q.locator('.corp0').click();q.wait_for_url('**/company/1');q.locator('.bank').first.wait_for();ok('journey company',True)
   q.mouse.wheel(0,500);q.wait_for_timeout(600);ok('nav hides on scroll down',q.evaluate(away))
   q.mouse.wheel(0,-200);q.wait_for_timeout(600);ok('nav returns on scroll up',not q.evaluate(away))
   q.mouse.wheel(0,9000);q.wait_for_timeout(1200);q.mouse.wheel(0,9000);q.wait_for_timeout(600);ok('company end clear of nav',q.evaluate(clear))
@@ -93,6 +98,23 @@ try:
   q.screenshot(path=out+'/journey-report-end.png')
   q.goto(B+'/company/2',wait_until='networkidle');ok('journey company 2','أكنان' in q.locator('h1').inner_text())
   nav(q,'التقارير');q.locator('.compare').scroll_into_view_if_needed();q.wait_for_timeout(900);ok('journey compare',q.locator('.compare .recharts-bar-rectangle').count()>0)
+  # Explicitly test the entry preview, demo validation, and sign-out.
+  for w,h in [(390,844),(1440,900)]:
+   login=br.new_page(viewport={'width':w,'height':h});login.on('pageerror',lambda e:errs.append(str(e)))
+   login.goto(B+'/company/1',wait_until='networkidle')
+   login.get_by_role('heading',name='أهلاً بعودتك.').wait_for()
+   ok(f'login no overflow {w}',login.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+   login.screenshot(path=f'{out}/login-{w}.png')
+   login.locator('#demo-code').fill('wrong');login.get_by_role('button',name='تسجيل الدخول',exact=True).click()
+   ok(f'invalid demo code {w}',login.get_by_role('alert').filter(has_text='بيانات العرض غير صحيحة').is_visible())
+   login.get_by_role('button',name='استعادة بيانات العرض').click()
+   enter_demo(login)
+   ok(f'login direct route {w}',login.get_by_role('heading',name='شركة التطوير العقاري').is_visible())
+   login.reload(wait_until='networkidle');ok(f'login persists {w}',login.get_by_role('heading',name='شركة التطوير العقاري').is_visible())
+   login.get_by_role('button',name='تسجيل الخروج').click()
+   login.get_by_role('heading',name='أهلاً بعودتك.').wait_for()
+   ok(f'logout {w}',login.get_by_role('button',name='تسجيل الدخول',exact=True).is_visible())
+   login.close()
   br.close()
  print('console errors:',errs[:3])
 finally:srv.terminate()

@@ -1,4 +1,4 @@
-# MIZAN 7.0 — Next.js
+# MIZAN — Next.js
 Company routes: /company/1 and /company/2.
 Arabic RTL demo, Next.js App Router, React, TypeScript, Tailwind CSS 4. Requires Node.js 20.9+.
 
@@ -27,3 +27,6 @@ Treasury: /company/1/treasury. Account and cash history support date filters (en
 
 ## Browser tests
 Needs Python 3: `pip install -r tests/requirements.txt && playwright install chromium`, then `npm run build && npm run test:e2e`.
+
+## Demo sign-in screen
+The public demo opens on an explicitly labelled sign-in preview. Its sample credentials are prefilled (demo@mizan.example / Mizan-2026). Submit to explore the dashboard; sign out using the header button. The entry state is stored only in sessionStorage and is **not** authentication, authorization or protection of financial data. Never enter real credentials or financial data.
