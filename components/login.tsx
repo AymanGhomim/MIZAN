@@ -1,7 +1,7 @@
 'use client';
 
 import {useState, type FormEvent} from 'react';
-import {Scale, UserRound, Eye, EyeOff, KeyRound, ArrowLeft, Landmark, Wallet, Info, Building2, RotateCcw} from 'lucide-react';
+import {Scale, UserRound, Eye, EyeOff, KeyRound, ArrowLeft, Landmark, Wallet, Info, Building2} from 'lucide-react';
 import {setDemoSession} from './demo-session';
 import styles from './login.module.css';
 
@@ -9,22 +9,17 @@ const DEMO_USER = 'demo@mizan.example';
 const DEMO_CODE = 'Mizan-2026';
 
 export default function Login() {
-  const [user, setUser] = useState(DEMO_USER);
-  const [code, setCode] = useState(DEMO_CODE);
+  const [user, setUser] = useState('');
+  const [code, setCode] = useState('');
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState('');
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (user.trim().toLowerCase() !== DEMO_USER || code !== DEMO_CODE) {
-      setError('بيانات العرض غير صحيحة. استخدم بيانات الحساب التجريبي.');
+      setError('البريد الإلكتروني أو رمز الدخول غير صحيح.');
       return;
     }
     setDemoSession(true);
-  }
-  function restore() {
-    setUser(DEMO_USER);
-    setCode(DEMO_CODE);
-    setError('');
   }
   return (
     <section className={styles.screen} dir="rtl" aria-label="تسجيل دخول ميزان">
@@ -36,31 +31,30 @@ export default function Login() {
         <div className={styles.content}>
           <div className={styles.intro}>
             <span className={styles.demoBadge}><span/>نسخة تجريبية</span>
-            <h1>أهلاً بعودتك.</h1>
-            <p>سجّل الدخول للاطّلاع على أرصدة شركاتك وإدارة السيولة من مكان واحد.</p>
+            <h1>تسجيل الدخول</h1>
+            <p>أدخل بيانات الدخول للوصول إلى لوحة الإدارة المالية.</p>
           </div>
           <form className={styles.form} onSubmit={submit} autoComplete="off" aria-label="نموذج الدخول التجريبي">
-            <label htmlFor="demo-user">البريد الإلكتروني التجريبي</label>
+            <label htmlFor="demo-user">البريد الإلكتروني</label>
             <div className={styles.field}>
               <UserRound size={19} strokeWidth={1.7} aria-hidden="true"/>
-              <input id="demo-user" type="email" dir="ltr" autoComplete="off" value={user} required onChange={e=>{setUser(e.target.value);setError('')}} aria-invalid={!!error}/>
+              <input id="demo-user" type="email" dir="ltr" autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="أدخل بريدك الإلكتروني" value={user} required onChange={e=>{setUser(e.target.value);setError('')}} aria-invalid={!!error}/>
             </div>
-            <label htmlFor="demo-code">رمز الدخول التجريبي</label>
+            <label htmlFor="demo-code">كلمة المرور</label>
             <div className={styles.field}>
               <KeyRound size={19} strokeWidth={1.7} aria-hidden="true"/>
-              <input id="demo-code" type={visible?'text':'password'} dir="ltr" autoComplete="off" value={code} required onChange={e=>{setCode(e.target.value);setError('')}} aria-invalid={!!error}/>
+              <input id="demo-code" type={visible?'text':'password'} dir="ltr" autoComplete="off" placeholder="أدخل كلمة المرور" value={code} required onChange={e=>{setCode(e.target.value);setError('')}} aria-invalid={!!error}/>
               <button className={styles.reveal} type="button" aria-label={visible?'إخفاء الرمز':'إظهار الرمز'} aria-pressed={visible} onClick={()=>setVisible(v=>!v)}>{visible?<EyeOff size={19}/>:<Eye size={19}/>}</button>
             </div>
-            <button className={styles.restore} type="button" onClick={restore}><RotateCcw size={15}/> استعادة بيانات العرض</button>
             {error&&<p className={styles.error} role="alert">{error}</p>}
             <button className={styles.submit} type="submit">تسجيل الدخول <ArrowLeft size={20} strokeWidth={1.8}/></button>
           </form>
           <div className={styles.note}>
             <Info size={19} strokeWidth={1.8} aria-hidden="true"/>
-            <p>هذا الحساب مخصص للتجربة. لا تدخل بيانات شخصية أو مالية حقيقية؛ الدخول هنا لا يوفر مصادقة أو حماية فعلية.</p>
+            <p>دخول تجريبي غير مؤمّن. لا تستخدم بيانات شخصية أو مالية حقيقية.</p>
           </div>
         </div>
-        <div className={styles.footer}><span>ميزان</span><span>الإدارة المالية للشركات</span></div>
+        <div className={styles.footer}>ميزان · الإدارة المالية للشركات</div>
       </div>
       <aside className={styles.visual} aria-hidden="true">
         <div className={styles.glow}/>

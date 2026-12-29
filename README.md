@@ -29,4 +29,4 @@ Treasury: /company/1/treasury. Account and cash history support date filters (en
 Needs Python 3: `pip install -r tests/requirements.txt && playwright install chromium`, then `npm run build && npm run test:e2e`.
 
 ## Demo sign-in screen
-The public demo opens on an explicitly labelled sign-in preview. Its sample credentials are prefilled (demo@mizan.example / Mizan-2026). Submit to explore the dashboard; sign out using the header button. The entry state is stored only in sessionStorage and is **not** authentication, authorization or protection of financial data. Never enter real credentials or financial data.
+The public demo opens on an explicitly labelled sign-in preview. Its demo fields start empty. Enter the sample credentials (demo@mizan.example / Mizan-2026) manually and submit to explore the dashboard; sign out using the header button. The entry state is stored only in sessionStorage and is **not** authentication, authorization or protection of financial data. Never enter real credentials or financial data.
