@@ -2,6 +2,9 @@
 
 import {useSyncExternalStore} from 'react';
 
+// Temporarily bypass the demo login. Set this build-time flag to restore it.
+export const DEMO_LOGIN_ENABLED = process.env.NEXT_PUBLIC_MIZAN_DEMO_LOGIN === 'true';
+
 const KEY = 'mizan-demo-session';
 const EVENT = 'mizan-demo-session-changed';
 let memorySession = false;

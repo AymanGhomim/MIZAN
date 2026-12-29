@@ -12,7 +12,8 @@ try:
    errors=[]
    p.on('pageerror',lambda e:errors.append(str(e)))
    p.goto('http://127.0.0.1:3103/company/2',wait_until='networkidle')
-   p.locator('#demo-user').fill('demo@mizan.example');p.locator('#demo-code').fill('Mizan-2026');p.get_by_role('button',name='تسجيل الدخول',exact=True).click()
+   if p.get_by_role('button',name='تسجيل الدخول',exact=True).is_visible():
+    p.locator('#demo-user').fill('demo@mizan.example');p.locator('#demo-code').fill('Mizan-2026');p.get_by_role('button',name='تسجيل الدخول',exact=True).click()
    p.mouse.wheel(0,1500)
    p.wait_for_timeout(700)
    p.get_by_role('heading',name='تطور الأرصدة').scroll_into_view_if_needed()

@@ -104,6 +104,11 @@ try:
   for w,h in [(390,844),(1440,900)]:
    login=br.new_page(viewport={'width':w,'height':h});login.on('pageerror',lambda e:errs.append(str(e)))
    login.goto(B+'/company/1',wait_until='networkidle')
+   if not login.get_by_role('heading',name='تسجيل الدخول').is_visible():
+    login.get_by_role('heading',name='شركة التطوير العقاري').wait_for()
+    assert login.get_by_role('button',name='تسجيل الخروج').count()==0
+    ok(f'public demo direct route {w}',True)
+    login.close();continue
    login.get_by_role('heading',name='تسجيل الدخول').wait_for()
    ok(f'login no overflow {w}',login.evaluate('document.documentElement.scrollWidth<=innerWidth'))
    login.screenshot(path=f'{out}/login-{w}.png')
