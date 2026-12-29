@@ -5,6 +5,7 @@ import {Building2,DraftingCompass,ChevronRight,Vault,Landmark,FileText,Pencil,Cl
 import {currencies,labels,bankTotal,type Company} from '../lib/data';
 import Visible from './visible';
 import Money from './money';
+import Liquidity from './liquidity';
 const Trend=lazy(()=>import('./trend'));
 import type {Log} from './history';
 type P={data:Company[];page:number;logs:Log[];hide:boolean;fmt:(n:number)=>string;accounts:ReactNode;onSelect:(i:number)=>void;onCash:(i:number)=>void;onTreasury:()=>void;onReport:()=>void};
@@ -17,6 +18,6 @@ export default function CompanyView({data,page,logs,hide,fmt,accounts,onSelect,o
  <div className="split"><div><Landmark size={18}/><small>في البنوك · {cur}</small><b>{fmt(bankTotal(c,cur))}</b></div><div><Vault size={18}/><small>نقدًا بالخزنة · {cur}</small><b>{fmt(c.cash[k])}</b></div></div>
  <div className="quick"><button className="ib" disabled={hide} onClick={()=>onCash(k)}><Pencil size={16}/>تعديل الخزنة</button><button className="ib" onClick={onTreasury}><Vault size={16}/>صفحة الخزنة</button><button className="ib" onClick={onReport}><FileText size={16}/>التقرير</button></div>
  <div className="cols">{accounts}<div><Visible><Trend company={c} logs={mine} cur={cur} hide={hide}/></Visible>
- <section><h2>توزيع السيولة · {cur}</h2><div className="card">{[...c.banks.filter(b=>b.cur===cur&&!b.archived).map(b=>({n:b.name,v:b.v})),{n:'الخزنة',v:c.cash[k]}].map((r,i)=>{const share=Math.round(100*Math.max(r.v,0)/(bankTotal(c,cur)+c.cash[k]||1));return <div className="dist" key={i}><div className="row"><span>{r.n}</span><b>{hide?'••••':`${share}%`}</b></div><progress max={100} value={hide?0:share}/></div>})}</div></section><section><h2>آخر الحركات</h2><ol className="card line-time">{mine.slice(0,4).map((l,i)=><li key={i}><span><b>{l.name}</b><small>{l.time}</small></span><b dir="ltr">{fmt(l.next)} {l.cur}</b></li>)}{!mine.length&&<li>لا توجد تحديثات مسجلة بعد.</li>}</ol></section></div></div>
+ <Liquidity company={c} cur={cur} hide={hide} fmt={fmt}/><section><h2>آخر الحركات</h2><ol className="card line-time">{mine.slice(0,4).map((l,i)=><li key={i}><span><b>{l.name}</b><small>{l.time}</small></span><b dir="ltr">{fmt(l.next)} {l.cur}</b></li>)}{!mine.length&&<li>لا توجد تحديثات مسجلة بعد.</li>}</ol></section></div></div>
  </motion.div></MotionConfig>
 }
